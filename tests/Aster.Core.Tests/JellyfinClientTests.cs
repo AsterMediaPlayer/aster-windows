@@ -31,6 +31,28 @@ public class JellyfinClientTests
     }
 
     [Fact]
+    public void LiveStreamUrlGoesThroughTheServerWithTheOpenedStream()
+    {
+        var url = Client.LiveStreamUrl("chan", "src", "live1", "play1", "ts");
+        Assert.StartsWith("https://jellyfin.example/base/Videos/chan/stream.ts?", url.AbsoluteUri);
+        Assert.Contains("liveStreamId=live1", url.Query);
+        Assert.Contains("mediaSourceId=src", url.Query);
+        Assert.Contains("playSessionId=play1", url.Query);
+        Assert.Contains("static=true", url.Query);
+        Assert.Contains("ApiKey=token", url.Query);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("../x")]
+    public void LiveStreamUrlFallsBackToTsForAnOddContainer(string? container)
+    {
+        var url = Client.LiveStreamUrl("chan", "src", "live1", null, container);
+        Assert.StartsWith("https://jellyfin.example/base/Videos/chan/stream.ts?", url.AbsoluteUri);
+    }
+
+    [Fact]
     public void AbsoluteUrlKeepsTheServerRelativeQuery()
     {
         var url = Client.AbsoluteUrl("/videos/abc/master.m3u8?MediaSourceId=1&api_key=x");

@@ -1004,6 +1004,25 @@ public sealed class JellyfinClient : IMediaServer, Channels.IChannelServer
             ["deviceId"] = JellyfinDevice.DeviceId,
         });
 
+    /// <summary>
+    /// A Live TV channel's opened stream, relayed by the server as it comes
+    /// from the tuner (MPEG-TS from an M3U or HDHomeRun tuner, say). The
+    /// source's own path names the tuner or the server's LAN address, which
+    /// a client away from home can't reach, so this goes through the server.
+    /// </summary>
+    public Uri LiveStreamUrl(string itemId, string mediaSourceId, string liveStreamId, string? playSessionId, string? container)
+    {
+        var extension = container is { Length: > 0 } c && c.All(char.IsAsciiLetterOrDigit) ? c.ToLowerInvariant() : "ts";
+        return TokenUrl($"/Videos/{itemId}/stream.{extension}", new()
+        {
+            ["static"] = "true",
+            ["mediaSourceId"] = mediaSourceId,
+            ["liveStreamId"] = liveStreamId,
+            ["playSessionId"] = playSessionId,
+            ["deviceId"] = JellyfinDevice.DeviceId,
+        });
+    }
+
     /// <summary>The original file, for saving; refused unless the account may download.</summary>
     public Uri DownloadUrl(string itemId) => TokenUrl($"/Items/{itemId}/Download");
 
