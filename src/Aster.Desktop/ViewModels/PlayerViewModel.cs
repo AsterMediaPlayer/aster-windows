@@ -807,7 +807,8 @@ public partial class PlayerViewModel : ViewModelBase, Aster.Desktop.Audio.IVideo
 
     /// <summary>
     /// A Live TV channel: the server opens its live stream, and mpv plays
-    /// the HLS it offers (converted, or the tuner's own when it speaks HLS).
+    /// the HLS it offers (converted, or the tuner's own when it speaks HLS),
+    /// or else the stream as the tuner sends it, relayed by the server.
     /// </summary>
     private async Task LoadLiveAsync()
     {
@@ -828,6 +829,14 @@ public partial class PlayerViewModel : ViewModelBase, Aster.Desktop.Audio.IVideo
         {
             playMethod = "DirectPlay";
             url = hls;
+        }
+        else if (client is JellyfinClient jellyfin && liveStreamId is { } live
+                 && (source.SupportsDirectStream ?? source.SupportsDirectPlay ?? false))
+        {
+            // Most tuners send MPEG-TS, which mpv plays as it is; the
+            // server offers no conversion when the device takes it as it is.
+            playMethod = "DirectStream";
+            url = jellyfin.LiveStreamUrl(entry.ItemId, source.Id, live, info.PlaySessionId, source.Container);
         }
         else
         {
